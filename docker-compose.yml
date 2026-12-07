@@ -150,41 +150,6 @@ services:
       retries: 3
       start_period: 30s
 
-  reuters-cookie-refresh:
-    image: newstamhv-app:latest
-    container_name: newstamhv-reuters-cookie-refresh
-    restart: unless-stopped
-    security_opt:
-      - no-new-privileges:true
-    depends_on:
-      app:
-        condition: service_healthy
-    environment:
-      TZ: Asia/Ho_Chi_Minh
-      NODE_ENV: production
-      PUPPETEER_EXECUTABLE_PATH: /usr/bin/chromium-browser
-      SCRAPLING_PROXY_URL: ${SCRAPLING_PROXY_URL:-}
-      REUTERS_COOKIE_HEADER: ${REUTERS_COOKIE_HEADER:-}
-      REUTERS_COOKIE_HEADER_B64: ${REUTERS_COOKIE_HEADER_B64:-}
-      REUTERS_COOKIE_HEADER_B64_FILE: ${REUTERS_COOKIE_HEADER_B64_FILE:-/app/runtime/reuters-cookie/reuters-cookie.b64}
-      REUTERS_COOKIE_RUNTIME_DIR: ${REUTERS_COOKIE_RUNTIME_DIR:-/app/runtime/reuters-cookie}
-      REUTERS_COOKIE_REFRESH_INTERVAL_SECONDS: ${REUTERS_COOKIE_REFRESH_INTERVAL_SECONDS:-21600}
-      REUTERS_COOKIE_REFRESH_COOLDOWN_SECONDS: ${REUTERS_COOKIE_REFRESH_COOLDOWN_SECONDS:-900}
-      REUTERS_COOKIE_VERIFY_URL: ${REUTERS_COOKIE_VERIFY_URL:-https://www.reuters.com/world/}
-    volumes:
-      - reuters_cookie_runtime:/app/runtime/reuters-cookie
-    command:
-      - sh
-      - -c
-      - |
-        while true; do
-          if node /app/scripts/refresh-reuters-cookie.mjs; then
-            sleep "$${REUTERS_COOKIE_REFRESH_INTERVAL_SECONDS:-21600}"
-          else
-            sleep "$${REUTERS_COOKIE_REFRESH_RETRY_SECONDS:-1800}"
-          fi
-        done
-
   reuters-profile-browser:
     build: .
     container_name: newstamhv-reuters-profile-browser
